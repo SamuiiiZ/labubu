@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Labubu - Ultra Enhanced</title>
+<style>
+  :root {
+    --color-primary: #ff6f61;
+    --color-secondary: #ffd700;
+    --color-accent: #74ebd5;
+    --color-text-light: #222;
+    --color-text-dark: #eee;
+    --bg-light: #fafafa;
+    --bg-dark: #111;
+  }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg-light);
+    color: var(--color-text-light);
+    overflow-x: hidden;
+    transition: background 0.5s, color 0.5s;
+  }
+  body.dark {
+    background: var(--bg-dark);
+    color: var(--color-text-dark);
+  }
+
+  /* Animated gradient headline */
+  h1.animated-gradient {
+    font-size: 3.5rem;
+    font-weight: 900;
+    background: linear-gradient(270deg, #ff6f61, #ffd700, #74ebd5, #9face6, #ff6f61);
+    background-size: 1000% 1000%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradientShift 15s ease infinite;
+    margin-bottom: 0.2em;
+    text-align: center;
+  }
+  @keyframes gradientShift {
+    0% { background-position: 0% 50%;}
+    50% { background-position: 100% 50%;}
+    100% { background-position: 0% 50%;}
+  }
+
+  /* Floating 3D cards container */
+  .cards-container {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    padding: 2rem 1rem;
+    flex-wrap: wrap;
+  }
+  .card {
+    background: var(--bg-light);
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    width: 220px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+    color: var(--color-text-light);
+    user-select: none;
+  }
+  body.dark .card {
+    background: #222;
+    color: var(--color-text-dark);
+    box-shadow: 0 8px 20px rgba(255,255,255,0.05);
+  }
+  .card:hover {
+    transform: translateY(-15px) rotateX(8deg) rotateY(8deg) scale(1.05);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+  }
+
+  /* Countdown timer */
+  .countdown {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 2rem 1rem;
+    letter-spacing: 2px;
+    user-select: none;
+  }
+  .countdown span {
+    background: var(--color-primary);
+    padding: 0.3rem 1rem;
+    margin: 0 0.3rem;
+    border-radius: 6px;
+    color: white;
+    display: inline-block;
+    min-width: 3rem;
+  }
+
+  /* Typewriter effect for subtitle cycling */
+  .subtitle {
+    font-size: 1.5rem;
+    text-align: center;
+    margin: 1rem auto 3rem;
+    max-width: 600px;
+    height: 40px;
+    overflow: hidden;
+    border-right: 3px solid var(--color-primary);
+    white-space: nowrap;
+    animation: blinkCursor 0.7s steps(44) infinite normal;
+  }
+  @keyframes blinkCursor {
+    0%, 100% { border-color: transparent; }
+    50% { border-color: var(--color-primary); }
+  }
+
+  /* Button ripple effect */
+  button {
+    position: relative;
+    overflow: hidden;
+  }
+  button.ripple::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    width: 100px;
+    height: 100px;
+    background: rgba(255, 111, 97, 0.6);
+    opacity: 0;
+    pointer-events: none;
+    animation: rippleEffect 0.6s linear;
+    transform: scale(0);
+  }
+  @keyframes rippleEffect {
+    to {
+      opacity: 0;
+      transform: scale(2.5);
+    }
+  }
+
+  /* Dynamic background color shift */
+  @keyframes bgColorShift {
+    0% { background-color: var(--bg-light);}
+    25% { background-color: #fff1e6;}
+    50% { background-color: #e0f7fa;}
+    75% { background-color: #f3e5f5;}
+    100% { background-color: var(--bg-light);}
+  }
+  body.light {
+    animation: bgColorShift 60s ease infinite;
+  }
+
+  /* Scroll progress bar */
+  #progressBar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 5px;
+    background: var(--color-primary);
+    width: 0%;
+    z-index: 9999;
+    transition: width 0.25s ease;
+  }
+
+  /* Chatbot popup */
+  #chatbot {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 300px;
+    max-width: 90vw;
+    background: var(--bg-light);
+    color: var(--color-text-light);
+    border-radius: 20px 20px 0 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    user-select: none;
+    overflow: hidden;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+  }
+  body.dark #chatbot {
+    background: #222;
+    color: var(--color-text-dark);
+    box-shadow: 0 8px 20px rgba(255,255,255,0.1);
+  }
+  #chatbot-header {
+    background: var(--color-primary);
+    color: white;
+    padding: 1rem;
+    font-weight: 700;
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+  #chatbot-messages {
+    flex-grow: 1;
+    padding: 1rem;
+    overflow-y: auto;
+    max-height: 180px;
+    font-size: 0.9rem;
+  }
+  #chatbot-input-container {
+    padding: 0.5rem 1rem 1rem;
+  }
+  #chatbot-input {
+    width: 100%;
+    padding: 0.5rem;
+    font-size: 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--color-primary);
+    outline: none;
+  }
+  #chatbot-input:focus {
+    border-color: var(--color-secondary);
+  }
+
+  /* Basic styles for existing elements */
+  #enterBtn {
+    padding: 0.9rem 2.2rem;
+    font-weight: 700;
+    font-size: 1.2rem;
+    border-radius: 40px;
+    border: none;
+    background: var(--color-primary);
+    color: white;
+    cursor: pointer;
+    user-select: none;
+    box-shadow: 0 4px 12px rgba(255,111,97,0.5);
+    transition: background 0.3s ease;
+    margin: 2rem auto;
+    display: block;
+  }
+  #enterBtn:hover {
+    background: #ff573b;
+  }
+  #enterBtn:active {
+    transform: scale(0.95);
+  }
+
+</style>
+</head>
+<body class="light">
+
+<!-- Scroll progress bar -->
+<div id="progressBar"></div>
+
+<!-- Main heading with animated gradient -->
+<h1 class="animated-gradient">Welcome to Labubu</h1>
+
+<!-- Subtitle with cycling typewriter effect -->
+<p class="subtitle" id="subtitle"></p>
+
+<!-- Floating 3D Cards -->
+<div class="cards-container">
+  <div class="card" tabindex="0">
+    🎨 Creative projects<br>and collaborations
+  </div>
+  <div class="card" tabindex="0">
+    🚀 Launch your ideas<br>with support
+  </div>
+  <div class="card" tabindex="0">
+    🎉 Fun community<br>events & challenges
+  </div>
+</div>
+
+<!-- Countdown timer -->
+<div class="countdown" aria-live="polite" aria-atomic="true" role="timer" id="countdownTimer">
+  Loading countdown...
+</div>
+
+<!-- Enter button -->
+<button id="enterBtn">ENTER</button>
+
+<!-- Chatbot popup -->
+<div id="chatbot" aria-label="Chatbot widget" role="complementary" aria-live="polite">
+  <div id="chatbot-header" tabindex="0" aria-expanded="true">💬 Chat with Labubu</div>
+  <div id="chatbot-messages" aria-live="polite" aria-atomic="false"></div>
+  <div id="chatbot-input-container">
+    <input type="text" id="chatbot-input" placeholder="Say hi!" aria-label="Chat input" />
+  </div>
+</div>
+
+<script>
+  // Typing subtitle cycling through phrases
+  const subtitles = [
+    "Your favorite place to chill, learn, and create.",
+    "Join our fun events & challenges!",
+    "Collaborate and grow together.",
+    "Creativity starts here."
+  ];
+  let subtitleIndex = 0;
+  let charIndex = 0;
+  let typingSpeed = 80;
+  let deleting = false;
+  const subtitleEl = document.getElementById('subtitle');
+
+  function typeSubtitle() {
+    if(!deleting) {
+      subtitleEl.textContent = subtitles[subtitleIndex].substring(0, charIndex + 1);
+      charIndex++;
+      if(charIndex === subtitles[subtitleIndex].length) {
+        deleting = true;
+        setTimeout(typeSubtitle, 2000);
+        return;
+      }
+    } else {
+      subtitleEl.textContent = subtitles[subtitleIndex].substring(0, charIndex - 1);
+      charIndex--;
+      if(charIndex === 0) {
+        deleting = false;
+        subtitleIndex = (subtitleIndex + 1) % subtitles.length;
+      }
+    }
+    setTimeout(typeSubtitle, deleting ? typingSpeed/2 : typingSpeed);
+  }
+  typeSubtitle();
+
+  // Countdown timer setup (event set to 10 days from now)
+  const countdownEl = document.getElementById('countdownTimer');
+  const eventDate = new Date();
+  eventDate.setDate(eventDate.getDate() + 10);
+
+  function updateCountdown() {
+    const now = new Date();
+    const diff = eventDate - now;
+    if(diff <= 0) {
+      countdownEl.textContent = "🎉 Event has started! Welcome!";
+      clearInterval(countdownInterval);
+      return;
+    }
+    const days = Math.floor(diff / (1000*60*60*24));
+    const hours = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
+    const minutes = Math.floor((diff % (1000*60*60)) / (1000*60));
+    const seconds = Math.floor((diff % (1000*60)) / 1000);
+    countdownEl.innerHTML = `
+      <span>${days}d</span>
+      <span>${hours}h</span>
+      <span>${minutes}m</span>
+      <span>${seconds}s</span>
+    `;
+  }
+  updateCountdown();
+  const countdownInterval = setInterval(updateCountdown, 1000);
+
+  // Button ripple effect on clicks
+  document.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const ripple = document.createElement('span');
+      ripple.className = 'ripple';
+      btn.appendChild(ripple);
+      ripple.style.left = e.offsetX + 'px';
+      ripple.style.top = e.offsetY + 'px';
+
+      // Animate ripple with CSS animation
+      ripple.style.animation = 'rippleEffect 0.6s linear forwards';
+
+      // Remove after animation
+      ripple.addEventListener('animationend', () => {
+        ripple.remove();
+      });
+    });
+  });
+
+  // Scroll progress bar update
+  const progressBar = document.getElementById('progressBar');
+  window.addEventListener('scroll', () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.body.scrollHeight - window.innerHeight;
+    const scrollPercent = (scrollTop / docHeight) * 100;
+    progressBar.style.width = scrollPercent + '%';
+  });
+
+  // Simple chatbot logic
+  const chatbot = document.getElementById('chatbot');
+  const chatbotHeader = document.getElementById('chatbot-header');
+  const chatbotMessages = document.getElementById('chatbot-messages');
+  const chatbotInput = document.getElementById('chatbot-input');
+
+  chatbotHeader.addEventListener('click', () => {
+    const expanded = chatbotHeader.getAttribute('aria-expanded') === 'true';
+    chatbotHeader.setAttribute('aria-expanded', !expanded);
+    if(expanded) {
+      chatbot.style.height = '40px';
+      chatbotMessages.style.display = 'none';
+      chatbotInput.style.display = 'none';
+    } else {
+      chatbot.style.height = '400px';
+      chatbotMessages.style.display = 'block';
+      chatbotInput.style.display = 'block';
+      chatbotInput.focus();
+    }
+  });
+
+  function addChatMessage(text, fromLabubu = false) {
+    const msg = document.createElement('div');
+    msg.textContent = text;
+    msg.style.padding = '6px 12px';
+    msg.style.marginBottom = '6px';
+    msg.style.borderRadius = '10px';
+    msg.style.maxWidth = '80%';
+    msg.style.wordWrap = 'break-word';
+    msg.style.background = fromLabubu ? 'var(--color-primary)' : '#ddd';
+    msg.style.color = fromLabubu ? 'white' : 'black';
+    msg.style.alignSelf = fromLabubu ? 'flex-start' : 'flex-end';
+    chatbotMessages.appendChild(msg);
+    chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+  }
+
+  chatbotInput.addEventListener('keydown', e => {
+    if(e.key === 'Enter' && chatbotInput.value.trim()) {
+      const userText = chatbotInput.value.trim();
+      addChatMessage(userText, false);
+      chatbotInput.value = '';
+      setTimeout(() => {
+        // Simple bot response logic
+        const lowerText = userText.toLowerCase();
+        if(lowerText.includes('hello') || lowerText.includes('hi')) {
+          addChatMessage('Hello! How can I help you today?', true);
+        } else if(lowerText.includes('labubu')) {
+          addChatMessage('Labubu is your creative community hub!', true);
+        } else if(lowerText.includes('event')) {
+          addChatMessage('Our next event starts in 10 days!', true);
+        } else {
+          addChatMessage('I\'m here to help! Ask me about Labubu.', true);
+        }
+      }, 700);
+    }
+  });
+
+  // Initialize chatbot collapsed
+  chatbotHeader.setAttribute('aria-expanded', 'false');
+  chatbot.style.height = '40px';
+  chatbotMessages.style.display = 'none';
+  chatbotInput.style.display = 'none';
+
+</script>
+</body>
+</html>
